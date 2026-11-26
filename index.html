@@ -982,7 +982,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 
   <link rel="preload" href="./assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./assets/css/immersive.css?v=32b46eb3">
-  <link rel="stylesheet" href="./assets/css/folio.css">
+  <link rel="stylesheet" href="./assets/css/folio.css?v=tints1">
 </head>
 <body data-palette="ivory" data-portrait-enabled="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -992,7 +992,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 <header class="site-header" id="siteHeader">
  <div class="shell header-inner"><a class="brand" href="#top"><svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-mark"/></svg><span>Raghav Raman</span></a>
  <nav class="main-nav" id="links" aria-label="Main navigation"><a href="#projects">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a class="nav-secondary" href="#certifications">Credentials</a><a href="#contact">Contact</a><a class="nav-resume" href="./assets/Raghav-Raman-Resume.pdf?v=2026-11-16" target="_blank" rel="noopener">Résumé</a><button class="mobile-command" id="mobileCommandBtn" type="button" aria-haspopup="dialog">Quick navigation <span aria-hidden="true">&#8984; K</span></button></nav>
- <div class="header-actions"><button id="commandBtn" class="icon-button js-only" type="button" aria-label="Open quick navigation" aria-haspopup="dialog" title="Quick navigation (Ctrl or Command + K)"><span class="shortcut-symbol">&#8984;</span><span class="key-label">K</span></button><button class="icon-button js-only" id="themeBtn" type="button" aria-label="Switch to sage palette" title="Switch light palette"><svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-palette"/></svg></button><a class="header-cta" href="https://cal.com/raghav-raman" target="_blank" rel="noopener noreferrer">Book a call <svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></a><button type="button" class="menu-button js-only" id="tog" aria-controls="links" aria-expanded="false"><span>Menu</span><span class="menu-lines" aria-hidden="true"></span></button></div>
+ <div class="header-actions"><button id="commandBtn" class="icon-button js-only" type="button" aria-label="Open quick navigation" aria-haspopup="dialog" title="Quick navigation (Ctrl or Command + K)"><span class="shortcut-symbol">&#8984;</span><span class="key-label">K</span></button><button class="icon-button js-only" id="themeBtn" type="button" aria-label="Preview the next light tint" title="Preview the next light tint"><svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-palette"/></svg></button><a class="header-cta" href="https://cal.com/raghav-raman" target="_blank" rel="noopener noreferrer">Book a call <svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></a><button type="button" class="menu-button js-only" id="tog" aria-controls="links" aria-expanded="false"><span>Menu</span><span class="menu-lines" aria-hidden="true"></span></button></div>
  </div>
 </header>
 <main id="main-content">
@@ -1262,15 +1262,70 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   }));
   reduced.addEventListener('change', () => { motionEnabled = !reduced.matches && storage.get('rr-motion') !== 'paused'; syncMotion(); });
 
-  // Two light palettes. Do not import the old full-page dark theme preference.
-  function setPalette(v) {
-    body.dataset.palette = v === 'sage' ? 'sage' : 'ivory';
-    $('#themeBtn').setAttribute('aria-label', `Switch to ${body.dataset.palette === 'sage' ? 'ivory' : 'sage'} palette`);
-    $('#themeBtn').setAttribute('aria-pressed', String(body.dataset.palette === 'sage'));
-    storage.set('rr-palette', body.dataset.palette);
+  // Light tints follow the hue wheel. Only the short blend runs an animation.
+  const tints = [
+    ['ivory', 48], ['sage', 91], ['mint', 138], ['seafoam', 162],
+    ['aqua', 185], ['sky', 211], ['periwinkle', 239], ['lilac', 268],
+    ['orchid', 296], ['rose', 326], ['blush', 352], ['peach', 22]
+  ];
+  const tintInterval = 3 * 60 * 1000;
+  const themeButton = $('#themeBtn');
+  const savedTint = storage.get('rr-palette');
+  let tintIndex = Math.max(0, tints.findIndex(([name]) => name === savedTint));
+  let tintTimer = null, tintDeadline = 0, tintRemaining = tintInterval;
+  let tintFade = null;
+
+  function displayTint(duration = 0) {
+    const [name, hue] = tints[tintIndex];
+    const from = Number.parseFloat(getComputedStyle(body).getPropertyValue('--folio-hue'));
+    tintFade?.cancel();
+    tintFade = null;
+    body.style.setProperty('--folio-hue', String(hue));
+    body.dataset.palette = name;
+    const next = tints[(tintIndex + 1) % tints.length][0];
+    themeButton.setAttribute('aria-label', `Current tint: ${name}. Preview ${next} tint`);
+    themeButton.title = `Preview ${next} tint · Current tint: ${name}`;
+    if (!duration || !motionEnabled || !Number.isFinite(from) || !window.CSS?.registerProperty || !body.animate) return;
+    // Go through red on the way from blush to peach, even when a visitor skips ahead.
+    const to = from + ((hue - from) % 360 + 360) % 360;
+    const animation = body.animate(
+      [{'--folio-hue': String(from)}, {'--folio-hue': String(to)}],
+      {duration, easing: 'ease-in-out'}
+    );
+    tintFade = animation;
+    animation.onfinish = () => { if (tintFade === animation) tintFade = null; };
   }
-  setPalette(storage.get('rr-palette'));
-  $('#themeBtn').addEventListener('click', () => setPalette(body.dataset.palette === 'ivory' ? 'sage' : 'ivory'));
+
+  function syncTintClock() {
+    if (!motionEnabled || document.hidden || !pageActive) {
+      if (tintTimer !== null) {
+        tintRemaining = Math.max(0, tintDeadline - performance.now());
+        clearTimeout(tintTimer);
+        tintTimer = null;
+      }
+      if (tintFade?.playState === 'running') tintFade.pause();
+      return;
+    }
+    if (tintFade?.playState === 'paused') tintFade.play();
+    if (tintTimer === null) {
+      tintDeadline = performance.now() + tintRemaining;
+      tintTimer = setTimeout(() => advanceTint(12000), tintRemaining);
+    }
+  }
+
+  function advanceTint(duration) {
+    clearTimeout(tintTimer);
+    tintTimer = null;
+    tintRemaining = tintInterval;
+    tintIndex = (tintIndex + 1) % tints.length;
+    displayTint(duration);
+    storage.set('rr-palette', tints[tintIndex][0]);
+    syncTintClock();
+  }
+
+  displayTint();
+  themeButton.addEventListener('click', () => advanceTint(900));
+  motionListeners.add(syncTintClock);
 
   // Disclosure-style navigation keeps real anchors and browser history behavior.
   const menuButton = $('#tog');
@@ -1598,9 +1653,9 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     motionListeners.add(()=>lab.setPaused(!motionEnabled));
   }
   if('IntersectionObserver'in window){const observer=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('is-current',e.isIntersecting)),{rootMargin:'-25% 0px -40% 0px'});$$('.process-steps li').forEach(s=>observer.observe(s));}
-  document.addEventListener('visibilitychange',()=>{body.classList.toggle('is-background',document.hidden);syncRole();});
-  addEventListener('pagehide',()=>{pageActive=false;if(orientationFrame)cancelAnimationFrame(orientationFrame);orientationFrame=0;syncRole();});
-  addEventListener('pageshow',()=>{pageActive=true;syncRole();queueOrientation();});
+  document.addEventListener('visibilitychange',()=>{body.classList.toggle('is-background',document.hidden);syncRole();syncTintClock();});
+  addEventListener('pagehide',()=>{pageActive=false;if(orientationFrame)cancelAnimationFrame(orientationFrame);orientationFrame=0;syncRole();syncTintClock();});
+  addEventListener('pageshow',()=>{pageActive=true;syncRole();syncTintClock();queueOrientation();});
   initPlayground();body.classList.add('enhanced');syncMotion();
 })();
 </script>

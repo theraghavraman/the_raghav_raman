@@ -218,3 +218,35 @@
   .profile-links { gap: 7px; }
   .projection-options { gap: 12px; }
 }
+
+/* A single hue moves the surface and ink colors together through the spectrum. */
+@property --folio-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 48;
+}
+@media screen {
+  body[data-palette] {
+    --canvas: hsl(var(--folio-hue) 43% 94%);
+    --surface: hsl(var(--folio-hue) 42% 97%);
+    --parchment: hsl(var(--folio-hue) 30% 90%);
+    --sage: hsl(var(--folio-hue) 34% 87%);
+    --lime: hsl(var(--folio-hue) 47% 80%);
+    --line: hsl(var(--folio-hue) 16% 77%);
+    --ink: hsl(calc(var(--folio-hue) + 68) 17% 15%);
+    --olive: hsl(calc(var(--folio-hue) + 58) 22% 26%);
+    --muted: hsl(var(--folio-hue) 8% 34%);
+    --copper: hsl(calc(var(--folio-hue) - 26) 45% 42%);
+    --copper-ink: hsl(calc(var(--folio-hue) - 26) 42% 27%);
+    transition: none;
+  }
+  #themeBtn .icon { color: var(--olive); background: var(--lime); border-radius: 50%; }
+  .systems-map { background: linear-gradient(150deg, var(--surface), var(--sage)); border-color: var(--line); }
+  .map-node:hover:not([aria-pressed="true"]) { background: var(--sage); }
+  .play-panel { background-color: var(--sage); border-color: var(--line); color: var(--ink); }
+  .play-panel::before { background: linear-gradient(90deg, var(--sage) 25%, transparent 55%); }
+  .about-art { border-color: var(--line); }
+}
+@media screen and (max-width: 680px) {
+  .play-panel::before { background: linear-gradient(180deg, var(--sage) 31%, transparent 56%); }
+}
