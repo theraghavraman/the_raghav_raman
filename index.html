@@ -982,7 +982,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 
   <link rel="preload" href="./assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./assets/css/immersive.css?v=32b46eb3">
-  <link rel="stylesheet" href="./assets/css/folio.css?v=palette3">
+  <link rel="stylesheet" href="./assets/css/folio.css?v=botanical6">
 </head>
 <body data-palette="ivory" data-portrait-enabled="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -1278,18 +1278,29 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   }));
   reduced.addEventListener('change', () => { motionEnabled = !reduced.matches && storage.get('rr-motion') !== 'paused'; syncMotion(); });
 
-  // Light tints follow the hue wheel. Only the short blend runs an animation.
+  // The swatches run from warm to cool. Rotation spaces out similar shades.
   const tints = [
-    ['ivory', 48], ['sage', 91], ['mint', 138], ['seafoam', 162],
-    ['aqua', 185], ['sky', 211], ['periwinkle', 239], ['lilac', 268],
-    ['orchid', 296], ['rose', 326], ['blush', 352], ['peach', 22]
+    ['peach', 22], ['ivory', 48], ['sage', 91],
+    ['mint', 138], ['seafoam', 162], ['aqua', 185]
   ];
+  const rotation = ['ivory', 'mint', 'peach', 'seafoam', 'sage', 'aqua'];
+  const retiredTints = new Map([
+    ['sky', 'aqua'], ['periwinkle', 'aqua'], ['lilac', 'aqua'],
+    ['orchid', 'peach'], ['rose', 'peach'], ['blush', 'peach']
+  ]);
+  function readTintPreference(key) {
+    const value = storage.get(key);
+    if (!retiredTints.has(value)) return value;
+    const replacement = retiredTints.get(value);
+    storage.set(key, replacement);
+    return replacement;
+  }
   const tintInterval = 3 * 60 * 1000;
   const themeButton = $('#themeBtn'), panel = $('#tintPanel'), autoToggle = $('#tintAuto');
   const strengths = ['soft', 'balanced', 'rich'];
-  const pinnedTint = storage.get('rr-tint-held');
+  const pinnedTint = readTintPreference('rr-tint-held'), lastTint = readTintPreference('rr-palette');
   let autoEnabled = !tints.some(([name]) => name === pinnedTint);
-  const savedTint = autoEnabled ? storage.get('rr-palette') : pinnedTint;
+  const savedTint = autoEnabled ? lastTint : pinnedTint;
   const swatches = tints.map(([name, hue], index) => {
     const label = document.createElement('label'), input = document.createElement('input');
     const chip = document.createElement('span');
@@ -1300,7 +1311,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     input.addEventListener('change', () => selectTint(index, 1900));
     return input;
   });
-  let tintIndex = Math.max(0, tints.findIndex(([name]) => name === savedTint));
+  let tintIndex = tints.findIndex(([name]) => name === (rotation.includes(savedTint) ? savedTint : 'ivory'));
   let firstPreview = true;
   try { firstPreview = !sessionStorage.getItem('rr-tint-preview'); } catch { /* Private browsing. */ }
   let tintRemaining = firstPreview ? 4500 : tintInterval;
@@ -1310,6 +1321,11 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   function paintHue(value) {
     currentHue = value;
     body.style.setProperty('--folio-hue', String(Math.round(value * 100) / 100));
+  }
+
+  const browserTint = $('meta[name="theme-color"]');
+  function matchBrowserTint() {
+    browserTint.content = getComputedStyle(body).backgroundColor;
   }
 
   function renderTint(now) {
@@ -1325,16 +1341,19 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
       blend.lastPaint = now;
     }
     if (t < 1) tintFrame = requestAnimationFrame(renderTint);
-    else { blend = null; paintHue(tints[tintIndex][1]); }
+    else { blend = null; paintHue(tints[tintIndex][1]); matchBrowserTint(); }
   }
 
+  function nextTint() {
+    return rotation[(rotation.indexOf(tints[tintIndex][0]) + 1) % rotation.length];
+  }
   function labelTint() {
-    const name = tints[tintIndex][0], next = tints[(tintIndex + 5) % tints.length][0];
+    const name = tints[tintIndex][0];
     body.dataset.palette = name;
     swatches[tintIndex].checked = true;
     $('#tintStatus').textContent = name[0].toUpperCase() + name.slice(1);
     themeButton.setAttribute('aria-label', `Change color. Current tint: ${name}.`);
-    themeButton.title = autoEnabled ? `Try ${next} and open the palette` : 'Open the color palette';
+    themeButton.title = autoEnabled ? `Try ${nextTint()} and open the palette` : 'Open the color palette';
     autoToggle.checked = autoEnabled;
   }
 
@@ -1355,21 +1374,21 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
       if (!autoEnabled) storage.set('rr-tint-held', name);
     }
     cancelAnimationFrame(tintFrame); tintFrame = 0; blend = null;
-    const distance = ((((hue - currentHue) % 360) + 540) % 360) - 180;
+    const distance = hue - currentHue;
     if (motionEnabled && duration && Math.abs(distance) > .01) {
       blend = {from: currentHue, distance, duration, elapsed: 0, lastTime: null, lastPaint: -Infinity};
-    } else paintHue(hue);
+    } else { paintHue(hue); matchBrowserTint(); }
     syncTintClock();
   }
 
   function advanceTint(manual = false) {
-    const jump = manual || firstPreview ? 5 : 1;
-    selectTint((tintIndex + jump) % tints.length, manual ? 1900 : firstPreview ? 3200 : 8500);
+    const next = nextTint();
+    selectTint(tints.findIndex(([name]) => name === next), manual ? 1900 : firstPreview ? 3200 : 8500);
   }
 
   function syncTintClock() {
     $('#tintSchedule').textContent = !autoEnabled ? 'Holding this shade' :
-      reduced.matches ? 'Reduced motion is on' : !motionEnabled ? 'Paused with site motion' : 'Every 3 minutes';
+      reduced.matches ? 'Reduced motion is on' : !motionEnabled ? 'Paused with site motion' : `Every 3 minutes · ${nextTint()} next`;
     if (!motionEnabled || document.hidden || !pageActive) {
       if (tintTimer !== null) {
         tintRemaining = Math.max(0, tintDeadline - performance.now());
@@ -1398,6 +1417,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     const strength = strengths.includes(value) ? value : 'balanced';
     body.dataset.tintStrength = strength;
     $(`input[name="tintStrength"][value="${strength}"]`, panel).checked = true;
+    matchBrowserTint();
     if (save) storage.set('rr-tint-strength', strength);
   }
 
@@ -1440,7 +1460,8 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   window.addEventListener('storage', event => {
     if (event.key === 'rr-tint-strength') setStrength(event.newValue, false);
     if (event.key === 'rr-tint-held') {
-      const index = tints.findIndex(([name]) => name === event.newValue);
+      const incoming = retiredTints.get(event.newValue) || event.newValue;
+      const index = tints.findIndex(([name]) => name === incoming);
       setRotation(index < 0, false);
       if (index >= 0) selectTint(index, 900, false);
     }
