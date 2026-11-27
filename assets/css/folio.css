@@ -240,8 +240,8 @@
     --sage: hsl(var(--folio-hue) var(--panel-s) var(--panel-l));
     --lime: hsl(var(--folio-hue) var(--glow-s) calc(var(--glow-l) - 4%));
     --line: hsl(var(--folio-hue) 16% 77%);
-    --ink: hsl(min(175, calc(var(--folio-hue) + 68)) 17% 15%);
-    --olive: hsl(min(175, calc(var(--folio-hue) + 58)) 22% 26%);
+    --ink: hsl(min(91, calc(var(--folio-hue) + 68)) 17% 15%);
+    --olive: hsl(min(91, calc(var(--folio-hue) + 58)) 22% 26%);
     --muted: hsl(var(--folio-hue) 8% 34%);
     --copper: hsl(max(22, calc(var(--folio-hue) - 26)) 45% 42%);
     --copper-ink: hsl(max(22, calc(var(--folio-hue) - 26)) 42% 27%);
@@ -334,8 +334,7 @@
   .tint-button:hover, .copy-project:hover { border-color: var(--olive); background: var(--sage); }
   .tint-wheel {
     width: 18px; height: 18px; flex: none; border-radius: 50%;
-    position: relative; background: conic-gradient(from -30deg, #e9b28e 0 60deg, #e9dcac 60deg 120deg,
-      #b5c797 120deg 180deg, #9dceac 180deg 240deg, #91cbb9 240deg 300deg, #8dc6c8 300deg 360deg);
+    position: relative; background: conic-gradient(from -60deg, #e9b28e 0 120deg, #e9dcac 120deg 240deg, #b5c797 240deg 360deg);
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / .09);
   }
   .tint-wheel::after { content: ''; position: absolute; inset: 5px; background: var(--surface); border-radius: inherit; }

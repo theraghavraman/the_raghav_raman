@@ -982,7 +982,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 
   <link rel="preload" href="./assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./assets/css/immersive.css?v=32b46eb3">
-  <link rel="stylesheet" href="./assets/css/folio.css?v=botanical6">
+  <link rel="stylesheet" href="./assets/css/folio.css?v=peach-ivory-sage">
 </head>
 <body data-palette="ivory" data-portrait-enabled="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -1278,14 +1278,11 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   }));
   reduced.addEventListener('change', () => { motionEnabled = !reduced.matches && storage.get('rr-motion') !== 'paused'; syncMotion(); });
 
-  // The swatches run from warm to cool. Rotation spaces out similar shades.
-  const tints = [
-    ['peach', 22], ['ivory', 48], ['sage', 91],
-    ['mint', 138], ['seafoam', 162], ['aqua', 185]
-  ];
-  const rotation = ['ivory', 'mint', 'peach', 'seafoam', 'sage', 'aqua'];
+  // Swatches, manual changes and timed rotation share the same order.
+  const tints = [['peach', 22], ['ivory', 48], ['sage', 91]];
   const retiredTints = new Map([
-    ['sky', 'aqua'], ['periwinkle', 'aqua'], ['lilac', 'aqua'],
+    ['mint', 'sage'], ['seafoam', 'sage'], ['aqua', 'sage'],
+    ['sky', 'sage'], ['periwinkle', 'sage'], ['lilac', 'sage'],
     ['orchid', 'peach'], ['rose', 'peach'], ['blush', 'peach']
   ]);
   function readTintPreference(key) {
@@ -1311,7 +1308,8 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     input.addEventListener('change', () => selectTint(index, 1900));
     return input;
   });
-  let tintIndex = tints.findIndex(([name]) => name === (rotation.includes(savedTint) ? savedTint : 'ivory'));
+  let tintIndex = tints.findIndex(([name]) => name === savedTint);
+  if (tintIndex < 0) tintIndex = tints.findIndex(([name]) => name === 'ivory');
   let firstPreview = true;
   try { firstPreview = !sessionStorage.getItem('rr-tint-preview'); } catch { /* Private browsing. */ }
   let tintRemaining = firstPreview ? 4500 : tintInterval;
@@ -1344,8 +1342,8 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     else { blend = null; paintHue(tints[tintIndex][1]); matchBrowserTint(); }
   }
 
-  function nextTint() {
-    return rotation[(rotation.indexOf(tints[tintIndex][0]) + 1) % rotation.length];
+  function nextTintIndex() {
+    return (tintIndex + 1) % tints.length;
   }
   function labelTint() {
     const name = tints[tintIndex][0];
@@ -1353,7 +1351,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     swatches[tintIndex].checked = true;
     $('#tintStatus').textContent = name[0].toUpperCase() + name.slice(1);
     themeButton.setAttribute('aria-label', `Change color. Current tint: ${name}.`);
-    themeButton.title = autoEnabled ? `Try ${nextTint()} and open the palette` : 'Open the color palette';
+    themeButton.title = autoEnabled ? `Try ${tints[nextTintIndex()][0]} and open the palette` : 'Open the color palette';
     autoToggle.checked = autoEnabled;
   }
 
@@ -1382,13 +1380,12 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   }
 
   function advanceTint(manual = false) {
-    const next = nextTint();
-    selectTint(tints.findIndex(([name]) => name === next), manual ? 1900 : firstPreview ? 3200 : 8500);
+    selectTint(nextTintIndex(), manual ? 1900 : firstPreview ? 3200 : 8500);
   }
 
   function syncTintClock() {
     $('#tintSchedule').textContent = !autoEnabled ? 'Holding this shade' :
-      reduced.matches ? 'Reduced motion is on' : !motionEnabled ? 'Paused with site motion' : `Every 3 minutes · ${nextTint()} next`;
+      reduced.matches ? 'Reduced motion is on' : !motionEnabled ? 'Paused with site motion' : `Every 3 minutes · ${tints[nextTintIndex()][0]} next`;
     if (!motionEnabled || document.hidden || !pageActive) {
       if (tintTimer !== null) {
         tintRemaining = Math.max(0, tintDeadline - performance.now());
