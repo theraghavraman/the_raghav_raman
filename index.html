@@ -982,7 +982,7 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 
   <link rel="preload" href="./assets/fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./assets/css/immersive.css?v=32b46eb3">
-  <link rel="stylesheet" href="./assets/css/folio.css?v=chromatic2">
+  <link rel="stylesheet" href="./assets/css/folio.css?v=palette3">
 </head>
 <body data-palette="ivory" data-portrait-enabled="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -992,7 +992,23 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
 <header class="site-header" id="siteHeader">
  <div class="shell header-inner"><a class="brand" href="#top"><svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-mark"/></svg><span>Raghav Raman</span></a>
  <nav class="main-nav" id="links" aria-label="Main navigation"><a href="#projects">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a class="nav-secondary" href="#certifications">Credentials</a><a href="#contact">Contact</a><a class="nav-call" href="https://cal.com/raghav-raman" target="_blank" rel="noopener noreferrer">Book a call <svg class="icon " aria-hidden="true" width="20" height="20"><use href="#i-arrow"/></svg></a><button class="mobile-command" id="mobileCommandBtn" type="button" aria-haspopup="dialog">Quick navigation <span aria-hidden="true">&#8984; K</span></button></nav>
- <div class="header-actions"><button id="commandBtn" class="icon-button js-only" type="button" aria-label="Open quick navigation" aria-haspopup="dialog" title="Quick navigation (Ctrl or Command + K)"><span class="shortcut-symbol">&#8984;</span><span class="key-label">K</span></button><div class="tint-control js-only"><button id="themeBtn" class="tint-button" type="button" aria-label="Change color"><span class="tint-wheel" aria-hidden="true"></span><span><span class="tint-verb">Change </span>color</span></button><output id="tintStatus" role="status" aria-live="polite"></output></div><a class="header-resume" href="./assets/Raghav-Raman-Resume.pdf?v=2026-11-16" target="_blank" rel="noopener" aria-label="Open Raghav Raman’s résumé (PDF, new tab)">Résumé <svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-arrow"/></svg></a><button type="button" class="menu-button js-only" id="tog" aria-controls="links" aria-expanded="false"><span>Menu</span><span class="menu-lines" aria-hidden="true"></span></button></div>
+ <div class="header-actions"><button id="commandBtn" class="icon-button js-only" type="button" aria-label="Open quick navigation" aria-haspopup="dialog" title="Quick navigation (Ctrl or Command + K)"><span class="shortcut-symbol">&#8984;</span><span class="key-label">K</span></button><div class="tint-control js-only" id="tintControl">
+  <button id="themeBtn" class="tint-button" type="button" aria-label="Change color" aria-controls="tintPanel" aria-expanded="false"><span class="tint-wheel" aria-hidden="true"></span><span><span class="tint-verb">Change </span>color</span></button>
+  <section class="tint-panel" id="tintPanel" aria-labelledby="tintPanelTitle" aria-live="off" hidden>
+    <div class="tint-panel-head"><div><h2 id="tintPanelTitle">Color palette</h2><span id="tintStatus" aria-live="polite">Ivory</span></div>
+      <button type="button" id="closeTintPanel" aria-label="Close color palette"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <fieldset class="tint-shades"><legend class="sr-only">Choose a pastel</legend><div id="tintSwatches"></div></fieldset>
+    <fieldset class="tint-strength"><legend>Tint strength</legend><div class="strength-options">
+      <label><input type="radio" name="tintStrength" value="soft"><span>Soft</span></label>
+      <label><input type="radio" name="tintStrength" value="balanced" checked><span>Balanced</span></label>
+      <label><input type="radio" name="tintStrength" value="rich"><span>Rich</span></label>
+    </div></fieldset>
+    <label class="tint-rotation"><span>Automatic rotation<small id="tintSchedule">Every 3 minutes</small></span>
+      <input id="tintAuto" type="checkbox" role="switch" aria-label="Automatic color rotation" aria-describedby="tintSchedule" checked><i aria-hidden="true"></i>
+    </label>
+  </section>
+ </div><a class="header-resume" href="./assets/Raghav-Raman-Resume.pdf?v=2026-11-16" target="_blank" rel="noopener" aria-label="Open Raghav Raman’s résumé (PDF, new tab)">Résumé <svg class="icon" aria-hidden="true" width="16" height="16"><use href="#i-arrow"/></svg></a><button type="button" class="menu-button js-only" id="tog" aria-controls="links" aria-expanded="false"><span>Menu</span><span class="menu-lines" aria-hidden="true"></span></button></div>
  </div>
 </header>
 <main id="main-content">
@@ -1269,13 +1285,26 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
     ['orchid', 296], ['rose', 326], ['blush', 352], ['peach', 22]
   ];
   const tintInterval = 3 * 60 * 1000;
-  const themeButton = $('#themeBtn'), tintStatus = $('#tintStatus');
-  const savedTint = storage.get('rr-palette');
+  const themeButton = $('#themeBtn'), panel = $('#tintPanel'), autoToggle = $('#tintAuto');
+  const strengths = ['soft', 'balanced', 'rich'];
+  const pinnedTint = storage.get('rr-tint-held');
+  let autoEnabled = !tints.some(([name]) => name === pinnedTint);
+  const savedTint = autoEnabled ? storage.get('rr-palette') : pinnedTint;
+  const swatches = tints.map(([name, hue], index) => {
+    const label = document.createElement('label'), input = document.createElement('input');
+    const chip = document.createElement('span');
+    input.type = 'radio'; input.name = 'pastel'; input.value = name;
+    chip.textContent = name[0].toUpperCase() + name.slice(1);
+    label.style.setProperty('--chip-hue', String(hue));
+    label.append(input, chip); $('#tintSwatches').append(label);
+    input.addEventListener('change', () => selectTint(index, 1900));
+    return input;
+  });
   let tintIndex = Math.max(0, tints.findIndex(([name]) => name === savedTint));
   let firstPreview = true;
   try { firstPreview = !sessionStorage.getItem('rr-tint-preview'); } catch { /* Private browsing. */ }
   let tintRemaining = firstPreview ? 4500 : tintInterval;
-  let tintTimer = null, tintDeadline = 0, messageTimer = 0;
+  let tintTimer = null, tintDeadline = 0;
   let currentHue = tints[tintIndex][1], blend = null, tintFrame = 0;
 
   function paintHue(value) {
@@ -1300,39 +1329,47 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
   }
 
   function labelTint() {
-    const name = tints[tintIndex][0];
-    const next = tints[(tintIndex + 5) % tints.length][0];
+    const name = tints[tintIndex][0], next = tints[(tintIndex + 5) % tints.length][0];
     body.dataset.palette = name;
-    themeButton.setAttribute('aria-label', `Change color. Current tint: ${name}. Next: ${next}.`);
-    themeButton.title = `Change color from ${name} to ${next}`;
+    swatches[tintIndex].checked = true;
+    $('#tintStatus').textContent = name[0].toUpperCase() + name.slice(1);
+    themeButton.setAttribute('aria-label', `Change color. Current tint: ${name}.`);
+    themeButton.title = autoEnabled ? `Try ${next} and open the palette` : 'Open the color palette';
+    autoToggle.checked = autoEnabled;
   }
 
-  function advanceTint(manual = false) {
+  function finishFirstPreview() {
+    if (!firstPreview) return;
+    firstPreview = false;
+    try { sessionStorage.setItem('rr-tint-preview', '1'); } catch { /* Optional. */ }
+  }
+
+  function selectTint(index, duration, save = true) {
     clearTimeout(tintTimer); tintTimer = null; tintRemaining = tintInterval;
-    const preview = firstPreview;
-    if (firstPreview) {
-      firstPreview = false;
-      try { sessionStorage.setItem('rr-tint-preview', '1'); } catch { /* Optional. */ }
+    finishFirstPreview();
+    tintIndex = index;
+    const [name, hue] = tints[index];
+    labelTint();
+    if (save) {
+      storage.set('rr-palette', name);
+      if (!autoEnabled) storage.set('rr-tint-held', name);
     }
-    // A five-stop jump makes the button easy to see and visits all twelve colors.
-    tintIndex = (tintIndex + (manual || preview ? 5 : 1)) % tints.length;
-    const [name, hue] = tints[tintIndex];
-    labelTint(); storage.set('rr-palette', name);
     cancelAnimationFrame(tintFrame); tintFrame = 0; blend = null;
-    if (motionEnabled) {
-      const distance = ((((hue - currentHue) % 360) + 540) % 360) - 180;
-      blend = {from: currentHue, distance, duration: manual ? 1900 : preview ? 3200 : 8500,
-               elapsed: 0, lastTime: null, lastPaint: -Infinity};
+    const distance = ((((hue - currentHue) % 360) + 540) % 360) - 180;
+    if (motionEnabled && duration && Math.abs(distance) > .01) {
+      blend = {from: currentHue, distance, duration, elapsed: 0, lastTime: null, lastPaint: -Infinity};
     } else paintHue(hue);
-    if (manual) {
-      tintStatus.textContent = name.charAt(0).toUpperCase() + name.slice(1) + ' tint';
-      clearTimeout(messageTimer);
-      messageTimer = setTimeout(() => { tintStatus.textContent = ''; }, 2600);
-    }
     syncTintClock();
   }
 
+  function advanceTint(manual = false) {
+    const jump = manual || firstPreview ? 5 : 1;
+    selectTint((tintIndex + jump) % tints.length, manual ? 1900 : firstPreview ? 3200 : 8500);
+  }
+
   function syncTintClock() {
+    $('#tintSchedule').textContent = !autoEnabled ? 'Holding this shade' :
+      reduced.matches ? 'Reduced motion is on' : !motionEnabled ? 'Paused with site motion' : 'Every 3 minutes';
     if (!motionEnabled || document.hidden || !pageActive) {
       if (tintTimer !== null) {
         tintRemaining = Math.max(0, tintDeadline - performance.now());
@@ -1343,14 +1380,71 @@ body[data-portrait-enabled="true"] .about-art-label,body[data-portrait-enabled="
       return;
     }
     if (blend && !tintFrame) tintFrame = requestAnimationFrame(renderTint);
-    if (tintTimer === null) {
+    if (autoEnabled && tintTimer === null) {
       tintDeadline = performance.now() + tintRemaining;
       tintTimer = setTimeout(advanceTint, tintRemaining);
     }
   }
 
-  paintHue(currentHue); labelTint();
-  themeButton.addEventListener('click', () => advanceTint(true));
+  function setRotation(enabled, save = true) {
+    autoEnabled = enabled;
+    if (save) storage.set('rr-tint-held', enabled ? 'auto' : tints[tintIndex][0]);
+    finishFirstPreview();
+    clearTimeout(tintTimer); tintTimer = null; tintRemaining = tintInterval;
+    labelTint(); syncTintClock();
+  }
+
+  function setStrength(value, save = true) {
+    const strength = strengths.includes(value) ? value : 'balanced';
+    body.dataset.tintStrength = strength;
+    $(`input[name="tintStrength"][value="${strength}"]`, panel).checked = true;
+    if (save) storage.set('rr-tint-strength', strength);
+  }
+
+  function openTintPanel(focusSwatch) {
+    if (body.classList.contains('nav-open')) closeMenu();
+    panel.hidden = false; themeButton.setAttribute('aria-expanded', 'true');
+    if (focusSwatch) swatches[tintIndex].focus({preventScroll:true});
+  }
+
+  function closeTintPanel(restoreFocus = false) {
+    if (panel.hidden) return;
+    panel.hidden = true; themeButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) themeButton.focus({preventScroll:true});
+  }
+
+  paintHue(currentHue); labelTint(); setStrength(storage.get('rr-tint-strength'), false);
+  themeButton.addEventListener('click', event => {
+    if (autoEnabled) advanceTint(true);
+    openTintPanel(event.detail === 0);
+  });
+  themeButton.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); openTintPanel(true); }
+  });
+  $('#closeTintPanel').addEventListener('click', () => closeTintPanel(true));
+  const tintControl = $('#tintControl');
+  tintControl.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      event.stopPropagation(); event.preventDefault(); closeTintPanel(true);
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!panel.hidden && !tintControl.contains(event.target)) closeTintPanel();
+  });
+  document.addEventListener('focusin', event => {
+    if (!panel.hidden && !tintControl.contains(event.target)) closeTintPanel();
+  });
+  autoToggle.addEventListener('change', () => setRotation(autoToggle.checked));
+  $$('.strength-options input', panel).forEach(input =>
+    input.addEventListener('change', () => setStrength(input.value)));
+  window.addEventListener('storage', event => {
+    if (event.key === 'rr-tint-strength') setStrength(event.newValue, false);
+    if (event.key === 'rr-tint-held') {
+      const index = tints.findIndex(([name]) => name === event.newValue);
+      setRotation(index < 0, false);
+      if (index >= 0) selectTint(index, 900, false);
+    }
+  });
   motionListeners.add(syncTintClock);
 
   // Disclosure-style navigation keeps real anchors and browser history behavior.
