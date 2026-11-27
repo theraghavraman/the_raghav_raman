@@ -11,18 +11,7 @@
   font-display: swap;
 }
 :root {
-  --folio-hue: 48;
   --serif: "Folio Instrument", Georgia, serif;
-  --canvas: #f6f4ec;
-  --surface: #fcfaf4;
-  --ink: #182d24;
-  --olive: #365442;
-  --copper: #ae613b;
-  --copper-ink: #914b2c;
-  --muted: #525e53;
-  --line: #c9cdc0;
-  --sage: #e0e6d7;
-  --lime: #c9dbad;
   --header-height: 72px;
 }
 @media screen {
@@ -229,25 +218,7 @@
   .projection-options { gap: 12px; }
 }
 
-/* A single hue moves the surface and ink colors together through the spectrum. */
 @media screen {
-  body[data-palette] {
-    --paper-s: 57%; --paper-l: 93%; --surface-s: 54%; --surface-l: 96.5%;
-    --panel-s: 42%; --panel-l: 88%; --glow-s: 68%; --glow-l: 84%;
-    --canvas: hsl(var(--folio-hue) var(--paper-s) var(--paper-l));
-    --surface: hsl(var(--folio-hue) var(--surface-s) var(--surface-l));
-    --parchment: hsl(var(--folio-hue) var(--panel-s) calc(var(--panel-l) + 2%));
-    --sage: hsl(var(--folio-hue) var(--panel-s) var(--panel-l));
-    --lime: hsl(var(--folio-hue) var(--glow-s) calc(var(--glow-l) - 4%));
-    --line: hsl(var(--folio-hue) 16% 77%);
-    --ink: hsl(min(91, calc(var(--folio-hue) + 68)) 17% 15%);
-    --olive: hsl(min(91, calc(var(--folio-hue) + 58)) 22% 26%);
-    --muted: hsl(var(--folio-hue) 8% 34%);
-    --copper: hsl(max(22, calc(var(--folio-hue) - 26)) 45% 42%);
-    --copper-ink: hsl(max(22, calc(var(--folio-hue) - 26)) 42% 27%);
-    transition: none;
-  }
-
   .systems-map { background: linear-gradient(150deg, var(--surface), var(--sage)); border-color: var(--line); }
   .map-node:hover:not([aria-pressed="true"]) { background: var(--sage); }
   .play-panel { background-color: var(--sage); border-color: var(--line); color: var(--ink); }
@@ -305,39 +276,24 @@
 }
 
 @media screen {
-  body[data-tint-strength="soft"] {
-    --paper-s: 34%; --paper-l: 96%; --surface-s: 28%; --surface-l: 98%;
-    --panel-s: 25%; --panel-l: 91%; --glow-s: 40%; --glow-l: 91%;
-  }
-  body[data-tint-strength="rich"] {
-    --paper-s: 68%; --paper-l: 90%; --surface-s: 65%; --surface-l: 95%;
-    --panel-s: 56%; --panel-l: 86%; --glow-s: 78%; --glow-l: 79%;
-  }
   .hero-section {
-    background: radial-gradient(ellipse at 87% 38%, hsl(var(--folio-hue) var(--glow-s) var(--glow-l) / .66),
+    background: radial-gradient(ellipse at 87% 38%, hsl(22 68% 84% / .66),
                                 transparent 61%), var(--canvas);
   }
   .terrain-panel {
     isolation: isolate;
-    background: radial-gradient(ellipse at 70% 25%, hsl(max(22, calc(var(--folio-hue) - 12)) 45% 52%), hsl(var(--folio-hue) 33% 40%) 60%);
+    background: radial-gradient(ellipse at 70% 25%, hsl(22 45% 52%), hsl(22 33% 40%) 60%);
   }
   @supports (mix-blend-mode: luminosity) {
     .terrain-panel img { filter: grayscale(1); mix-blend-mode: luminosity; }
   }
-  .tint-control { position: relative; }
-  .tint-button, .copy-project {
+  .copy-project {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 0 12px; gap: 7px; color: var(--ink);
     background: var(--surface); border: 1px solid var(--line); border-radius: 99px;
     font: 600 12px/1 var(--sans); white-space: nowrap;
   }
-  .tint-button:hover, .copy-project:hover { border-color: var(--olive); background: var(--sage); }
-  .tint-wheel {
-    width: 18px; height: 18px; flex: none; border-radius: 50%;
-    position: relative; background: conic-gradient(from -60deg, #e9b28e 0 120deg, #e9dcac 120deg 240deg, #b5c797 240deg 360deg);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / .09);
-  }
-  .tint-wheel::after { content: ''; position: absolute; inset: 5px; background: var(--surface); border-radius: inherit; }
+  .copy-project:hover { border-color: var(--olive); background: var(--sage); }
   .copy-project { margin-left: auto; border-color: transparent; background: transparent; }
   .project-dialog .dialog-topbar { gap: 8px; }
   #projectShareUrl { width: 100%; padding: 10px; font: 12px/1.5 var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); margin-bottom: 16px; }
@@ -346,84 +302,9 @@
   .command-project small { color: var(--muted); font: 11px/1.4 var(--mono); text-align: right; }
 }
 @media screen and (max-width: 560px) {
-  .tint-verb { display: none; }
-  .tint-button { text-transform: capitalize; padding-inline: 9px; gap: 5px; }
   .enhanced .menu-button { min-width: 44px; padding-inline: 8px; justify-content: center; }
   .menu-button > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media screen and (max-width: 405px) {
   .header-inner .brand > .icon, .header-resume .icon { display: none; }
-}
-@media screen and (forced-colors: active) {
-  .tint-wheel { background: ButtonText; border: 1px solid ButtonText; }
-}
-
-@media screen {
-  .tint-button[aria-expanded="true"] { border-color: var(--olive); background: var(--sage); }
-  .tint-wheel::after { background: hsl(var(--folio-hue) 48% 81%); }
-  .tint-panel {
-    position: absolute; z-index: 5; top: calc(100% + 10px); right: 0;
-    width: 344px; max-height: calc(100dvh - var(--header-height) - 20px);
-    overflow: auto; overscroll-behavior: contain; padding: 16px;
-    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-    border-radius: 14px; box-shadow: 0 14px 46px -15px rgb(28 38 30 / .32);
-  }
-  .tint-panel[hidden] { display: none; }
-  .tint-panel-head {
-    position: relative; isolation: isolate; overflow: hidden; display: flex;
-    justify-content: space-between; align-items: flex-start; min-height: 82px;
-    padding: 12px 12px 12px 15px; margin-bottom: 14px; border-radius: 8px;
-    background: linear-gradient(110deg, var(--parchment), var(--sage) 60%, var(--lime));
-  }
-  .tint-panel-head::before {
-    content: ''; position: absolute; z-index: -1; inset: 0;
-    background: repeating-radial-gradient(ellipse at 94% 140%, transparent 0 7px, var(--line) 7.5px 8.5px, transparent 9px 13px);
-    mask-image: linear-gradient(90deg,transparent 34%,#000); pointer-events: none;
-  }
-  #tintPanelTitle { margin: 0 0 2px; font: 500 10px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .075em; }
-  #tintStatus { font: 400 35px/1 var(--serif); letter-spacing: -.025em; }
-  #closeTintPanel { display: grid; place-items: center; margin: -5px -5px 0 0; width: 44px; height: 44px; border-radius: 50%; background: transparent; color: var(--ink); }
-  #closeTintPanel:hover { background: var(--surface); }
-  #closeTintPanel .icon { width: 16px; height: 16px; }
-  .tint-panel fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-  #tintSwatches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
-  .tint-panel label { position: relative; cursor: pointer; }
-  .tint-panel input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-  #tintSwatches span {
-    display: flex; align-items: flex-end; padding: 6px 9px; min-height: 58px;
-    border-radius: 7px; border: 1px solid hsl(var(--chip-hue) 19% 73%);
-    background: linear-gradient(to bottom, transparent 55%, var(--surface) 55%),
-      linear-gradient(112deg, hsl(var(--chip-hue) var(--glow-s) calc(var(--glow-l) - 5%)) 0 65%, hsl(var(--chip-hue) var(--paper-s) var(--paper-l)) 65%);
-    font: 600 12px/1.2 var(--sans); color: var(--ink); white-space: nowrap;
-  }
-  #tintSwatches input:checked + span { box-shadow: inset 0 0 0 1.5px #33423a; border-color: #33423a; }
-  #tintSwatches input:checked + span::before {
-    content: ''; position: absolute; top: 6px; right: 6px; width: 16px; height: 16px;
-    border-radius: 50%; background: #33423a;
-  }
-  #tintSwatches input:checked + span::after {
-    content: ''; position: absolute; top: 11px; right: 10px; width: 8px; height: 5px;
-    border: solid white; border-width: 0 0 2px 2px; transform: rotate(-45deg);
-  }
-  #tintSwatches label:hover span { border-color: #536159; }
-  .tint-panel input:focus-visible + :is(span,i) { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .tint-panel .tint-strength { margin-top: 16px; }
-  .tint-strength legend, .tint-rotation { font: 600 12px/1.4 var(--sans); }
-  .tint-strength legend { margin-bottom: 6px; }
-  .strength-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; padding: 2px; border-radius: 8px; background: var(--parchment); }
-  .strength-options span { display: grid; min-height: 39px; place-items: center; border-radius: 6px; color: var(--muted); font: 550 12px var(--sans); }
-  .strength-options input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(30 37 30 / .15); }
-  .tint-rotation { display: flex; align-items: center; justify-content: space-between; min-height: 50px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .tint-rotation small { display: block; color: var(--muted); font: 400 11px/1.5 var(--sans); }
-  .tint-rotation i { display: block; width: 36px; height: 22px; border-radius: 99px; border: 1px solid var(--muted); padding: 3px; background: var(--canvas); }
-  .tint-rotation i::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); }
-  .tint-rotation input:checked + i { background: var(--ink); border-color: var(--ink); }
-  .tint-rotation input:checked + i::before { transform: translateX(14px); background: var(--surface); }
-}
-@media screen and (max-width: 640px) {
-  .tint-panel { position: fixed; top: auto; bottom: max(9px,env(safe-area-inset-bottom)); left: 10px; right: 10px; margin: 0 auto; width: auto; max-width: 378px; padding: 14px; }
-  .strength-options span { min-height: 44px; }
-}
-@media screen and (forced-colors: active) {
-  #tintSwatches input:checked + span, .strength-options input:checked + span, .tint-rotation input:checked + i { outline: 2px solid Highlight; outline-offset: -2px; }
 }
