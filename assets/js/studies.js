@@ -7,11 +7,11 @@
   const studies = {
     relief: {
       title: 'Signal terrain', number: 'Fig. 01',
-      alt: 'Fine sage contours rise into twin peaks beneath a copper sun.'
+      alt: 'Fine contour lines rise into twin peaks beneath a striped sun.'
     },
     plan: {
       title: 'Contour plan', number: 'Fig. 02',
-      alt: 'The same terrain from above, with rings enclosing each summit and a copper contour marking one elevation.'
+      alt: 'The same terrain from above, with rings enclosing each summit and a highlighted contour marking one elevation.'
     }
   };
   controls.addEventListener('click', event => {
