@@ -276,17 +276,6 @@
 }
 
 @media screen {
-  .hero-section {
-    background: radial-gradient(ellipse at 87% 38%, hsl(22 68% 84% / .66),
-                                transparent 61%), var(--canvas);
-  }
-  .terrain-panel {
-    isolation: isolate;
-    background: radial-gradient(ellipse at 70% 25%, hsl(22 45% 52%), hsl(22 33% 40%) 60%);
-  }
-  @supports (mix-blend-mode: luminosity) {
-    .terrain-panel img { filter: grayscale(1); mix-blend-mode: luminosity; }
-  }
   .copy-project {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 0 12px; gap: 7px; color: var(--ink);
