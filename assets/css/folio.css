@@ -240,11 +240,11 @@
     --sage: hsl(var(--folio-hue) var(--panel-s) var(--panel-l));
     --lime: hsl(var(--folio-hue) var(--glow-s) calc(var(--glow-l) - 4%));
     --line: hsl(var(--folio-hue) 16% 77%);
-    --ink: hsl(calc(var(--folio-hue) + 68) 17% 15%);
-    --olive: hsl(calc(var(--folio-hue) + 58) 22% 26%);
+    --ink: hsl(min(175, calc(var(--folio-hue) + 68)) 17% 15%);
+    --olive: hsl(min(175, calc(var(--folio-hue) + 58)) 22% 26%);
     --muted: hsl(var(--folio-hue) 8% 34%);
-    --copper: hsl(calc(var(--folio-hue) - 26) 45% 42%);
-    --copper-ink: hsl(calc(var(--folio-hue) - 26) 42% 27%);
+    --copper: hsl(max(22, calc(var(--folio-hue) - 26)) 45% 42%);
+    --copper-ink: hsl(max(22, calc(var(--folio-hue) - 26)) 42% 27%);
     transition: none;
   }
 
@@ -319,7 +319,7 @@
   }
   .terrain-panel {
     isolation: isolate;
-    background: radial-gradient(ellipse at 70% 25%, hsl(calc(var(--folio-hue) - 12) 45% 52%), hsl(var(--folio-hue) 33% 40%) 60%);
+    background: radial-gradient(ellipse at 70% 25%, hsl(max(22, calc(var(--folio-hue) - 12)) 45% 52%), hsl(var(--folio-hue) 33% 40%) 60%);
   }
   @supports (mix-blend-mode: luminosity) {
     .terrain-panel img { filter: grayscale(1); mix-blend-mode: luminosity; }
@@ -333,8 +333,9 @@
   }
   .tint-button:hover, .copy-project:hover { border-color: var(--olive); background: var(--sage); }
   .tint-wheel {
-    width: 17px; height: 17px; flex: none; border-radius: 50%;
-    position: relative; background: conic-gradient(from -30deg, #dc8a83, #edc777, #98bc84, #78b9c4, #9a91c8, #d89db7, #dc8a83);
+    width: 18px; height: 18px; flex: none; border-radius: 50%;
+    position: relative; background: conic-gradient(from -30deg, #e9b28e 0 60deg, #e9dcac 60deg 120deg,
+      #b5c797 120deg 180deg, #9dceac 180deg 240deg, #91cbb9 240deg 300deg, #8dc6c8 300deg 360deg);
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / .09);
   }
   .tint-wheel::after { content: ''; position: absolute; inset: 5px; background: var(--surface); border-radius: inherit; }
@@ -386,19 +387,24 @@
   #closeTintPanel:hover { background: var(--surface); }
   #closeTintPanel .icon { width: 16px; height: 16px; }
   .tint-panel fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
-  #tintSwatches { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  #tintSwatches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
   .tint-panel label { position: relative; cursor: pointer; }
   .tint-panel input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
   #tintSwatches span {
-    display: flex; align-items: flex-end; padding: 6px 7px; min-height: 44px;
-    border-radius: 5px; border: 1px solid hsl(var(--chip-hue) 25% 76%);
-    background: linear-gradient(145deg, hsl(var(--chip-hue) var(--paper-s) var(--paper-l)), hsl(var(--chip-hue) var(--glow-s) calc(var(--glow-l) - 5%)));
-    font: 600 11px/1.2 var(--sans); color: #263029; white-space: nowrap;
+    display: flex; align-items: flex-end; padding: 6px 9px; min-height: 58px;
+    border-radius: 7px; border: 1px solid hsl(var(--chip-hue) 19% 73%);
+    background: linear-gradient(to bottom, transparent 55%, var(--surface) 55%),
+      linear-gradient(112deg, hsl(var(--chip-hue) var(--glow-s) calc(var(--glow-l) - 5%)) 0 65%, hsl(var(--chip-hue) var(--paper-s) var(--paper-l)) 65%);
+    font: 600 12px/1.2 var(--sans); color: var(--ink); white-space: nowrap;
   }
   #tintSwatches input:checked + span { box-shadow: inset 0 0 0 1.5px #33423a; border-color: #33423a; }
+  #tintSwatches input:checked + span::before {
+    content: ''; position: absolute; top: 6px; right: 6px; width: 16px; height: 16px;
+    border-radius: 50%; background: #33423a;
+  }
   #tintSwatches input:checked + span::after {
-    content: ''; position: absolute; top: 8px; right: 7px; width: 7px; height: 4px;
-    border: solid #283b2b; border-width: 0 0 2px 2px; transform: rotate(-45deg);
+    content: ''; position: absolute; top: 11px; right: 10px; width: 8px; height: 5px;
+    border: solid white; border-width: 0 0 2px 2px; transform: rotate(-45deg);
   }
   #tintSwatches label:hover span { border-color: #536159; }
   .tint-panel input:focus-visible + :is(span,i) { outline: 2px solid var(--ink); outline-offset: 2px; }
