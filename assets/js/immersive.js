@@ -91,34 +91,7 @@ function addCapabilitiesFlow() {
   update();
 }
 
-// Add an identical copy of the *existing* concept preview to the project dialog;
-// we never fabricate screenshots or external project URLs.
-function enrichProjectDialogs() {
-  const dialog = $('#projectDialog');
-  const heading = $('#dialogProjectTitle',dialog);
-  if (!dialog || !heading) return;
-  const visual = document.createElement('figure');
-  visual.className = 'dialog-project-art';
-  visual.setAttribute('aria-label','Project concept preview');
-  $('.dialog-summary',dialog).insertAdjacentElement('afterend',visual);
-  const cards = $$('.project-card');
-  function sync() {
-    const title = heading.textContent.trim();
-    const card = cards.find(c => $('h3',c)?.textContent.trim() === title);
-    const image = card && $('.project-preview img',card);
-    if (image) {
-      const clone = image.cloneNode(true);
-      clone.loading = 'eager';
-      clone.removeAttribute('id');
-      visual.replaceChildren(clone);
-      visual.hidden = false;
-    } else {
-      visual.hidden = true;
-      visual.replaceChildren();
-    }
-  }
-  new MutationObserver(sync).observe(heading,{childList:true,characterData:true,subtree:true});
-}
+
 
 /* ---------- Tiny, fully local WebGL renderer used if Three.js cannot load. --- */
 const VERTEX = `
@@ -456,8 +429,8 @@ function activateHero() {
 
 activateSpatialDetails();
 addCapabilitiesFlow();
-enrichProjectDialogs();
-activateHero();
+if (!document.getElementById('heroArt').hidden) activateHero();
+else document.addEventListener('portfolio:sculpture', activateHero, {once:true});
 
 // Text scramble layer; loaded separately so a failure there never affects the 3D layer.
 import('./scramble.js').catch(() => {});
