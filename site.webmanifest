@@ -1,0 +1,13 @@
+{
+  "name": "Raghav Raman — Data Engineer",
+  "short_name": "Raghav Raman",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f6f4ec",
+  "theme_color": "#f6f4ec",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
