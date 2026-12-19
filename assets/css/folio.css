@@ -23,6 +23,7 @@
     width: 33px; height: 33px; padding: 7px; border-radius: 50%;
     background: var(--ink); color: var(--canvas);
   }
+  .brand > .brand-mark { width: 36px; height: 36px; padding: 0; border-radius: 0; background: none; }
   .main-nav a { font-size: 13px; }
   .header-actions { gap: 5px; }
   .header-actions .icon-button { border: 0; }
@@ -265,6 +266,7 @@
   .header-actions { gap: 1px; }
   .brand { gap: 6px; font-size: 21px; }
   .brand > .icon { width: 28px; height: 28px; padding: 6px; }
+  .brand > .brand-mark { width: 30px; height: 30px; padding: 0; }
   .enhanced .menu-button { min-width: 44px; padding-inline: 8px; justify-content: center; }
   .menu-button > span:first-child {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
