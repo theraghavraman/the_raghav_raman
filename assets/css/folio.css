@@ -297,7 +297,7 @@
   .menu-button > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media screen and (max-width: 405px) {
-  .header-inner .brand > .icon, .header-resume .icon { display: none; }
+  .header-inner .brand > .icon:not(.brand-mark), .header-resume .icon { display: none; }
 }
 
 /* Project-led introduction */
