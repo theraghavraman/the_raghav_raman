@@ -478,3 +478,9 @@ h2 em::after {
 @media print {
   body::after, h2 em::after { display: none; }
 }
+@media screen {
+  .also-built { margin: clamp(22px, 2.6vw, 40px) 0 0; max-width: 92ch; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .also-built strong { color: var(--ink); font-weight: 600; }
+  .also-built a, .project-signal a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .also-built a:hover, .project-signal a:hover { text-decoration-color: currentColor; }
+}

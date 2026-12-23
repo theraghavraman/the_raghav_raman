@@ -423,6 +423,7 @@ sx-c::after {content:attr(data-g);content:attr(data-g) / "";position:absolute;le
   .project-grid:not(.is-filtered):not([data-view="list"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .project-grid:not(.is-filtered):not([data-view="list"]) .project-card { grid-column: span 2; }
   .project-grid:not(.is-filtered):not([data-view="list"]) .project-card:nth-child(-n+2) { grid-column: span 3; }
+  .project-grid:not(.is-filtered):not([data-view="list"]) .project-card:is(:nth-child(6), :nth-child(7), :nth-child(n+11)) { grid-column: span 3; }
 }
 @media screen and (max-width: 850px) {
   .overview-rail { flex-wrap: wrap; }
