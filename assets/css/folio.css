@@ -34,6 +34,14 @@
     font: 650 13px/1 var(--sans);
   }
   .header-resume .icon { width: 15px; height: 15px; }
+  .header-github {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    min-height: 44px; padding: 0 13px; gap: 8px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); white-space: nowrap;
+    font: 650 13px/1 var(--sans);
+  }
+  .header-github .icon { width: 18px; height: 18px; }
+  .header-github:hover { border-color: var(--olive); background: var(--sage); }
   .header-resume:hover { background: var(--olive); }
   .main-nav .nav-call { display: inline-flex; gap: 5px; align-items: center; }
   .nav-call .icon { width: 13px; height: 13px; }
@@ -258,6 +266,9 @@
 }
 @media screen and (max-width: 640px) {
   .header-resume { padding-inline: 12px; gap: 6px; font-size: 12px; }
+  .header-github { width: 44px; padding: 0; border-color: transparent; background: transparent; }
+  .header-github > span { display: none; }
+  .header-github .icon { width: 21px; height: 21px; }
   .work-views button { min-height: 44px; padding-inline: 8px; }
   .project-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 24px); }
 }
